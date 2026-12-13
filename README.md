@@ -1,4 +1,4 @@
-# url.space - browsers
+# url.space - browser
 
 Browser extension for Google Chrome, Firefox and Safari.
 
