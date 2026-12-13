@@ -13,6 +13,7 @@ import {
 export default function App() {
 	const [isLoading, setIsLoading] = useState(true);
 	const [token, setToken] = useState("");
+	const [savedToken, setSavedToken] = useState("");
 	const [favouriteByDefault, setFavouriteByDefault] = useState(false);
 	const [forLaterByDefault, setForLaterByDefault] = useState(false);
 
@@ -23,6 +24,7 @@ export default function App() {
 			forLaterByDefaultItem.getValue(),
 		]).then(([token, favourite, forLater]) => {
 			setToken(token);
+			setSavedToken(token);
 			setFavouriteByDefault(favourite);
 			setForLaterByDefault(forLater);
 			setIsLoading(false);
@@ -33,11 +35,13 @@ export default function App() {
 		const value = token.trim();
 		if (!value) {
 			await tokenItem.removeValue();
+			setSavedToken("");
 			return;
 		}
 		try {
 			await verifyToken(value);
 			await tokenItem.setValue(value);
+			setSavedToken(value);
 		} catch (error) {
 			setError(errorMessage(error));
 		}
@@ -72,7 +76,11 @@ export default function App() {
 							</>
 						}
 					/>
-					<Form.Submit text="Save token" textLoading="Saving..." />
+					<Form.Submit
+						disabled={token.trim() === savedToken}
+						text="Save token"
+						textLoading="Saving..."
+					/>
 				</Form>
 			</Stack>
 

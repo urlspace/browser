@@ -222,10 +222,25 @@ function Checkbox({
 	);
 }
 
-function Submit({ text, textLoading }: { text: string; textLoading: string }) {
+function Submit({
+	disabled,
+	text,
+	textLoading,
+}: {
+	disabled?: boolean;
+	text: string;
+	textLoading: string;
+}) {
 	const { loading } = useFormContext();
 	return (
-		<button type="submit" aria-disabled={loading} className={styles.submit}>
+		<button
+			type="submit"
+			aria-disabled={loading || disabled}
+			className={styles.submit}
+			// Pressing Enter in a field also clicks the submit button, so this
+			// blocks both.
+			onClick={disabled ? (e) => e.preventDefault() : undefined}
+		>
 			{loading ? textLoading : text}
 		</button>
 	);
