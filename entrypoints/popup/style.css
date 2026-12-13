@@ -1,0 +1,9 @@
+html,
+body {
+	background-color: var(--color-bg);
+}
+
+body {
+	inline-size: 700px;
+	padding: 1rlh;
+}

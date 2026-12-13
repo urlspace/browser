@@ -1,0 +1,111 @@
+@font-face {
+	font-family: "Noto Sans";
+	src: url("./fonts/NotoSans-Variable.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Noto Sans";
+	src: url("./fonts/NotoSans-Italic-Variable.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+
+:root {
+	--color-fg: light-dark(oklch(22% 0.02 275deg), oklch(92% 0.008 285deg));
+	--color-bg: light-dark(oklch(99% 0.005 65deg), oklch(17% 0.008 285deg));
+	--color-bg-fade: light-dark(
+		color-mix(in oklch, var(--color-bg) 97%, var(--color-fg)),
+		color-mix(in oklch, var(--color-bg) 95%, var(--color-fg))
+	);
+	--color-border: color-mix(in oklch, var(--color-bg) 88%, var(--color-fg));
+	--color-border-input: color-mix(
+		in oklch,
+		var(--color-bg) 66%,
+		var(--color-fg)
+	);
+	/* #385db8, #9ebdff */
+	--color-link: light-dark(oklch(50% 0.15 265deg), oklch(0.8 0.1 265));
+	--color-error: light-dark(
+		oklch(50.5% 0.213 27.518deg),
+		oklch(71.2% 0.194 13.428deg)
+	);
+	--color-warning: oklch(79.5% 0.184 86.047deg);
+	--transition-duration: 220ms;
+	--radius: 4px;
+
+	@media (prefers-contrast: more) {
+		--color-border: light-dark(oklch(50% 0.005 65deg), oklch(50% 0.008 305deg));
+		--color-border-input: light-dark(
+			oklch(10% 0.005 65deg),
+			oklch(90% 0.008 305deg)
+		);
+	}
+}
+
+::selection {
+	background-color: var(--color-link);
+	color: var(--color-bg-fade);
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+html {
+	color-scheme: light dark;
+	-webkit-text-size-adjust: none;
+	text-size-adjust: none;
+	hanging-punctuation: first allow-end last;
+	line-height: 1.75;
+	background-color: var(--color-bg-fade);
+	interpolate-size: allow-keywords;
+}
+
+input,
+textarea {
+	hanging-punctuation: none;
+}
+
+body {
+	color: var(--color-fg);
+	background-color: var(--color-bg-fade);
+	font-family: "Noto Sans", sans-serif;
+	/* Chrome sets extension pages to font-size: 75% */
+	font-size: 1rem;
+}
+
+a {
+	color: var(--color-link);
+	font-weight: 500;
+	text-decoration-line: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 3px;
+
+	&:hover {
+		@media (hover: hover) and (pointer: fine) {
+			color: var(--color-fg);
+		}
+	}
+}
+
+p {
+	text-wrap-style: pretty;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}

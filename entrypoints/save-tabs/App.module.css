@@ -1,0 +1,7 @@
+.tabs {
+	align-self: stretch;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rlh;
+	min-width: 0;
+}
