@@ -29,7 +29,7 @@ const BATCH_INTERVAL_MS = 30_000;
 
 type TabLink = { url: string; title: string };
 
-type View = "loading" | "no-token" | "permission" | "form";
+type View = "loading" | "no-token" | "error" | "permission" | "form";
 
 function defaultCollectionName(date: Date) {
 	const pad = (value: number) => String(value).padStart(2, "0");
@@ -79,13 +79,12 @@ export default function App() {
 				setView("no-token");
 				return;
 			}
-			listCollections()
-				.then(setCollections)
-				.catch((error: unknown) => {
-					if (isUnauthorized(error)) {
-						setView("no-token");
-					}
-				});
+			try {
+				setCollections(await listCollections());
+			} catch (error) {
+				setView(isUnauthorized(error) ? "no-token" : "error");
+				return;
+			}
 			if (await browser.permissions.contains({ permissions: ["tabs"] })) {
 				await loadTabs();
 			} else {
@@ -233,6 +232,17 @@ export default function App() {
 					text="Open settings"
 					onClick={() => void browser.runtime.openOptionsPage()}
 				/>
+			</Stack>
+		);
+	}
+
+	if (view === "error") {
+		return (
+			<Stack>
+				<Heading level={1} text="Save all tabs" bg="bg" />
+				<p role="alert">
+					Could not load your collections. Reload the page to try again.
+				</p>
 			</Stack>
 		);
 	}

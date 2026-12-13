@@ -46,7 +46,8 @@ export default function FormLink({
 	const [forLater, setForLater] = useState(false);
 	const [collections, setCollections] = useState<NamedItem[]>([]);
 	const [tags, setTags] = useState<NamedItem[]>([]);
-	const [loadError, setLoadError] = useState("");
+	const [isLoaded, setIsLoaded] = useState(false);
+	const [loadError, setLoadError] = useState(false);
 	const [initError, setInitError] = useState(false);
 	// Reused on retry so a failed link save doesn't create the collection twice.
 	const createdCollection = useRef<NamedItem>(undefined);
@@ -87,24 +88,18 @@ export default function FormLink({
 	]);
 
 	useEffect(() => {
-		listCollections()
-			.then(setCollections)
+		Promise.all([listCollections(), listTags()])
+			.then(([collections, tags]) => {
+				setCollections(collections);
+				setTags(tags);
+				setIsLoaded(true);
+			})
 			.catch((error: unknown) => {
 				if (isUnauthorized(error)) {
 					onUnauthorized();
 					return;
 				}
-				setLoadError("Could not load collections.");
-			});
-
-		listTags()
-			.then(setTags)
-			.catch((error: unknown) => {
-				if (isUnauthorized(error)) {
-					onUnauthorized();
-					return;
-				}
-				setLoadError("Could not load tags.");
+				setLoadError(true);
 			});
 
 		void (async () => {
@@ -241,6 +236,15 @@ export default function FormLink({
 		);
 	}
 
+	if (loadError) {
+		return (
+			<p role="alert">
+				Could not load your collections and tags. Close this popup and try
+				again.
+			</p>
+		);
+	}
+
 	if (url === undefined) {
 		return null;
 	}
@@ -249,9 +253,12 @@ export default function FormLink({
 		return <p>Only web pages can be added to url.space.</p>;
 	}
 
+	if (!isLoaded) {
+		return null;
+	}
+
 	return (
 		<Form onSubmit={handleSubmit}>
-			{loadError ? <Form.Warning>{loadError}</Form.Warning> : null}
 			<Form.Input
 				label="Title"
 				name="title"
