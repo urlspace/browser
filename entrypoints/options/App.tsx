@@ -15,7 +15,6 @@ export default function App() {
 	const [token, setToken] = useState("");
 	const [favouriteByDefault, setFavouriteByDefault] = useState(false);
 	const [forLaterByDefault, setForLaterByDefault] = useState(false);
-	const [preferencesStatus, setPreferencesStatus] = useState("");
 
 	useEffect(() => {
 		void Promise.all([
@@ -42,14 +41,6 @@ export default function App() {
 		} catch (error) {
 			setError(errorMessage(error));
 		}
-	}
-
-	async function savePreferences() {
-		await Promise.all([
-			favouriteByDefaultItem.setValue(favouriteByDefault),
-			forLaterByDefaultItem.setValue(forLaterByDefault),
-		]);
-		setPreferencesStatus("Preferences saved.");
 	}
 
 	if (isLoading) {
@@ -87,15 +78,14 @@ export default function App() {
 
 			<Stack>
 				<Heading level={2} text="New links" bg="bg" />
-				{preferencesStatus ? <p role="status">{preferencesStatus}</p> : null}
-				<Form onSubmit={savePreferences}>
+				<Form onSubmit={() => {}}>
 					<Form.Checkbox
 						label="Mark new links as favourite by default"
 						name="favourite-by-default"
 						value={favouriteByDefault}
 						onChange={(value) => {
 							setFavouriteByDefault(value);
-							setPreferencesStatus("");
+							void favouriteByDefaultItem.setValue(value);
 						}}
 					/>
 					<Form.Checkbox
@@ -104,10 +94,9 @@ export default function App() {
 						value={forLaterByDefault}
 						onChange={(value) => {
 							setForLaterByDefault(value);
-							setPreferencesStatus("");
+							void forLaterByDefaultItem.setValue(value);
 						}}
 					/>
-					<Form.Submit text="Save preferences" textLoading="Saving..." />
 				</Form>
 			</Stack>
 		</Stack>
