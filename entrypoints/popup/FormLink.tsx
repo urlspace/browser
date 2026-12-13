@@ -46,7 +46,6 @@ export default function FormLink({
 	const [forLater, setForLater] = useState(false);
 	const [collections, setCollections] = useState<NamedItem[]>([]);
 	const [tags, setTags] = useState<NamedItem[]>([]);
-	const [isLoaded, setIsLoaded] = useState(false);
 	const [loadError, setLoadError] = useState(false);
 	const [initError, setInitError] = useState(false);
 	// Reused on retry so a failed link save doesn't create the collection twice.
@@ -92,7 +91,6 @@ export default function FormLink({
 			.then(([collections, tags]) => {
 				setCollections(collections);
 				setTags(tags);
-				setIsLoaded(true);
 			})
 			.catch((error: unknown) => {
 				if (isUnauthorized(error)) {
@@ -251,10 +249,6 @@ export default function FormLink({
 
 	if (!url) {
 		return <p>Only web pages can be added to url.space.</p>;
-	}
-
-	if (!isLoaded) {
-		return null;
 	}
 
 	return (
