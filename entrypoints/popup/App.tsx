@@ -8,16 +8,21 @@ import FormLink from "./FormLink.tsx";
 
 import styles from "./App.module.css";
 
-type View = "loading" | "token" | "link";
+type View = "loading" | "error" | "token" | "link";
 
 export default function App() {
 	const [view, setView] = useState<View>("loading");
 	const [notice, setNotice] = useState("");
 
 	useEffect(() => {
-		void tokenItem.getValue().then((token) => {
-			setView(token ? "link" : "token");
-		});
+		tokenItem
+			.getValue()
+			.then((token) => {
+				setView(token ? "link" : "token");
+			})
+			.catch(() => {
+				setView("error");
+			});
 	}, []);
 
 	async function handleUnauthorized() {
@@ -28,6 +33,12 @@ export default function App() {
 
 	if (view === "loading") {
 		return null;
+	}
+
+	if (view === "error") {
+		return (
+			<p role="alert">Something went wrong. Close this popup and try again.</p>
+		);
 	}
 
 	if (view === "token") {

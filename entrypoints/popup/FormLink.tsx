@@ -47,6 +47,7 @@ export default function FormLink({
 	const [collections, setCollections] = useState<NamedItem[]>([]);
 	const [tags, setTags] = useState<NamedItem[]>([]);
 	const [loadError, setLoadError] = useState("");
+	const [initError, setInitError] = useState(false);
 	// Reused on retry so a failed link save doesn't create the collection twice.
 	const createdCollection = useRef<NamedItem>(undefined);
 	// Set once the user changes a field, so untouched forms aren't kept as drafts.
@@ -107,36 +108,40 @@ export default function FormLink({
 			});
 
 		void (async () => {
-			const [favouriteByDefault, forLaterByDefault, tab] = await Promise.all([
-				favouriteByDefaultItem.getValue(),
-				forLaterByDefaultItem.getValue(),
-				getActiveTab(),
-			]);
+			try {
+				const [favouriteByDefault, forLaterByDefault, tab] = await Promise.all([
+					favouriteByDefaultItem.getValue(),
+					forLaterByDefaultItem.getValue(),
+					getActiveTab(),
+				]);
 
-			const tabUrl = tab?.url;
-			if (tab?.id === undefined || !tabUrl || !isValidLinkUrl(tabUrl)) {
-				setUrl("");
-				return;
-			}
+				const tabUrl = tab?.url;
+				if (tab?.id === undefined || !tabUrl || !isValidLinkUrl(tabUrl)) {
+					setUrl("");
+					return;
+				}
 
-			const draft = await linkDraftItem(tabUrl).getValue();
-			if (draft) {
-				isEdited.current = true;
-				setTitle(draft.title);
-				setDescription(draft.description);
-				setCollection(draft.collection);
-				setNewCollectionName(draft.newCollectionName);
-				setTagsText(draft.tagsText);
-				setFavourite(draft.favourite);
-				setForLater(draft.forLater);
-			} else {
-				const metadata = await getTabMetadata(tab.id);
-				setTitle(metadata.title);
-				setDescription(metadata.description);
-				setFavourite(favouriteByDefault);
-				setForLater(forLaterByDefault);
+				const draft = await linkDraftItem(tabUrl).getValue();
+				if (draft) {
+					isEdited.current = true;
+					setTitle(draft.title);
+					setDescription(draft.description);
+					setCollection(draft.collection);
+					setNewCollectionName(draft.newCollectionName);
+					setTagsText(draft.tagsText);
+					setFavourite(draft.favourite);
+					setForLater(draft.forLater);
+				} else {
+					const metadata = await getTabMetadata(tab.id);
+					setTitle(metadata.title);
+					setDescription(metadata.description);
+					setFavourite(favouriteByDefault);
+					setForLater(forLaterByDefault);
+				}
+				setUrl(tabUrl);
+			} catch {
+				setInitError(true);
 			}
-			setUrl(tabUrl);
 		})();
 	}, []);
 
@@ -228,6 +233,12 @@ export default function FormLink({
 			}
 			setError(errorMessage(error));
 		}
+	}
+
+	if (initError) {
+		return (
+			<p role="alert">Something went wrong. Close this popup and try again.</p>
+		);
 	}
 
 	if (url === undefined) {
